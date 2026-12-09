@@ -39,6 +39,10 @@ linkmux test "https://www.figma.com/file/123?utm_source=slack"
 linkmux open "https://example.com" --picker
 ```
 
+## Docs
+
+- [Inspiration & Performance](docs/inspiration.md)
+
 ## Development
 
 ```sh
