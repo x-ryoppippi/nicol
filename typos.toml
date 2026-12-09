@@ -1,0 +1,39 @@
+[default]
+locale = 'en-us'
+extend-ignore-re = [
+	"(?s)(#|//)\\s*spellchecker:off.*?\\n\\s*(#|//)\\s*spellchecker:on",
+	"(?Rm)^.*#\\s*spellchecker:disable-line$",
+]
+
+[default.extend-words]
+artefact = "artefact"
+artefacts = "artefacts"
+authorisation = "authorisation"
+behaviour = "behaviour"
+centre = "centre"
+colour = "colour"
+labelled = "labelled"
+licence = "licence"
+licences = "licences"
+normalised = "normalised"
+normalises = "normalises"
+notarisation = "notarisation"
+notarise = "notarise"
+notarised = "notarised"
+notarises = "notarises"
+notarising = "notarising"
+recognises = "recognises"
+serialise = "serialise"
+stabilising = "stabilising"
+stylised = "stylised"
+
+[files]
+ignore-hidden = false
+extend-exclude = [
+	".git",
+	"target",
+	"Cargo.lock",
+	"flake.lock",
+	"pnpm-lock.yaml",
+	"packaging/licences",
+]
