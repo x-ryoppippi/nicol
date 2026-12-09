@@ -266,25 +266,29 @@ mod tests {
 
     #[test]
     fn routes_by_host_and_source_app() {
-        let cfg: Config = toml::from_str(
-            r#"
-default_browser = "com.ardia.browser"
+        let pkl_src = r#"
+defaultBrowser = "com.ardia.browser"
 
-[[rules]]
-host = "*.figma.com"
-browser = "com.google.Chrome"
-
-[[rules]]
-hosts = ["meet.google.com", "zoom.us"]
-browser = "picker"
-
-[[rules]]
-source_app = "com.tinyspeck.slackmacgap"
-path = "/org/*"
-browser = "com.apple.Safari"
-"#,
-        )
-        .unwrap();
+rules = new Listing {
+  new {
+    host = "*.figma.com"
+    browser = "com.google.Chrome"
+  }
+  new {
+    hosts = new Listing { "meet.google.com"; "zoom.us" }
+    browser = "picker"
+  }
+  new {
+    sourceApp = "com.tinyspeck.slackmacgap"
+    path = "/org/*"
+    browser = "com.apple.Safari"
+  }
+}
+"#;
+        let tmp = std::env::temp_dir().join("linkmux-test-config.pkl");
+        std::fs::write(&tmp, pkl_src).unwrap();
+        let cfg = crate::config::load_config_from(&tmp).unwrap();
+        let _ = std::fs::remove_file(&tmp);
 
         assert_eq!(
             route(&cfg, "https://www.figma.com/file/123", None, false).decision,

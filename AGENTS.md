@@ -11,7 +11,7 @@ Ultra-lightweight macOS URL router & browser picker built with Rust and pure App
 
 ## Architecture
 
-- `src/config.rs` — TOML configuration (`~/.config/linkmux/config.toml`)
+- `src/config.rs` — Pkl configuration (`~/.config/linkmux/config.pkl`, evaluated via `pklr`)
 - `src/router.rs` — pure routing and tracking-parameter stripping logic (unit tested)
 - `src/macos.rs` — AppKit URL handler (`application:openURLs:`), `NSMenu` picker, idle auto-exit
 - `src/main.rs` — CLI subcommands + GUI entry point

@@ -15,7 +15,7 @@ linkmux - ultra-lightweight macOS URL router & browser picker
 
 USAGE:
   linkmux                                 Run as macOS URL handler (AppKit)
-  linkmux init [--force]                  Create default config at ~/.config/linkmux/config.toml
+  linkmux init [--force]                  Create default config at ~/.config/linkmux/config.pkl
   linkmux browsers                        List installed browsers and their bundle IDs
   linkmux test <url> [--source <bid>]     Dry-run routing rules for a URL
   linkmux open <url> [--picker]           Open a URL using rules (or show picker)

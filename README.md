@@ -4,7 +4,7 @@ Ultra-lightweight macOS URL router & browser picker written in Rust + pure AppKi
 No Electron, no SwiftUI, no Metal/GPU.
 
 - **0 MB when idle** by default (launches on link click, routes, exits after `idle_exit_seconds`; ~9 MB while active).
-- Rule-based routing by host glob, path, regex, and source app (`~/.config/linkmux/config.toml`).
+- Rule-based routing by host glob, path, regex, and source app (`~/.config/linkmux/config.pkl`, evaluated in-process with `pklr` — no external `pkl` CLI required).
 - Native `NSMenu` browser picker at cursor (`Option` + click or `browser = "picker"`), with `1`–`9` shortcuts and **Copy URL** (`c`).
 - Optional lightweight tracking parameter stripping (`utm_*`, `fbclid`, `gclid`, etc.).
 
@@ -26,7 +26,7 @@ Then set **Linkmux** as your default web browser in **System Settings → Deskto
 ## CLI Usage
 
 ```sh
-# Generate ~/.config/linkmux/config.toml with your installed browsers
+# Generate ~/.config/linkmux/config.pkl with your installed browsers
 linkmux init
 
 # List detected browsers and bundle IDs
