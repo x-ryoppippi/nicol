@@ -2,9 +2,12 @@
 
 ## Why Linkmux
 
-Linkmux exists because of [Velja](https://sindresorhus.com/velja) by Sindre Sorhus. Velja was a daily tool for years and showed how seamless macOS browser routing can feel: matching links by domain or source app, stripping tracking parameters automatically, and popping up a quick browser picker with a modifier key when needed.
+Linkmux grew out of years of using [Finicky](https://github.com/johnste/finicky) and then [Velja](https://sindresorhus.com/velja) by Sindre Sorhus.
 
-Linkmux grew out of wanting that same core workflow as a minimal, open-source utility configured in code ([Pkl](https://pkl-lang.org/)), built reproducibly with Nix, and tailored for a workflow where routing happens mostly in the background and the picker is only needed occasionally.
+- **Finicky** came first: keeping browser routing rules as code in dotfiles made it effortless to send specific domains (like Apple or Google Meet) to the right browser and version-control every change.
+- **Velja** replaced it as a daily driver for years and showed how polished macOS browser routing can feel: matching by domain or source app, stripping tracking parameters automatically, and popping up a quick browser picker with a modifier key when needed.
+
+Linkmux brings those two ideas together as a minimal, open-source utility configured in [Pkl](https://pkl-lang.org/), built reproducibly with Nix, and tailored for a workflow where routing happens quietly in the background and the picker is only needed occasionally.
 
 ## Performance and Footprint
 
@@ -18,7 +21,7 @@ Linkmux trades GUI breadth for minimal resource usage:
 
 ## Projects it builds on
 
-- [Velja](https://sindresorhus.com/velja) set the bar for macOS browser routing, modifier-key picking, and clean URLs. Linkmux's UX and feature set are directly inspired by using it every day.
-- [Finicky](https://github.com/johnste/finicky) showed how nice it is to keep browser routing rules in dotfiles as code.
+- [Finicky](https://github.com/johnste/finicky) was my first macOS URL router and proved how great it is to manage browser routing rules as code in dotfiles.
+- [Velja](https://sindresorhus.com/velja) was my daily driver after Finicky and set the bar for macOS browser routing, modifier-key picking, and clean URLs. Linkmux's UX and feature set are directly inspired by using it every day.
 - [Pkl](https://pkl-lang.org/) and [pklr](https://github.com/jdx/pklr) make it possible to write composable, typed configuration with variables and imports while keeping evaluation purely in-process in Rust.
 - [objc2](https://github.com/madsmtm/objc2) provides direct Rust bindings to macOS AppKit and Foundation without a runtime bridge.
