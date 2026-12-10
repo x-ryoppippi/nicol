@@ -2,22 +2,21 @@
     <img src="./packaging/icon.svg" alt="Nicol icon" width="112" height="112">
     <h1>Nicol</h1>
     <p><em>Named after the <a href="https://en.wikipedia.org/wiki/Nicol_prism">Nicol prism</a> — an optical prism that splits one beam of light into separate paths.</em></p>
-    <p><strong>Ultra-lightweight macOS URL router and browser picker, written in Rust + pure AppKit.</strong></p>
+    <p><strong>The right browser or app for every link you click.</strong></p>
     <p>
         <a href="./docs/configuration.md">Configuration</a> ·
         <a href="https://github.com/x-ryoppippi/nicol/releases/latest">Download</a> ·
-        <a href="./docs/inspiration.md">Inspiration</a> ·
         <a href="./docs/development.md">Development</a>
     </p>
 </div>
 
 ## Why Nicol
 
-- **0 MB when idle.** macOS launches Nicol on demand when you click a link; it routes the URL and exits after a short idle window (`~8.5 MB` active, `0 MB` at rest).
-- **Configured in Pkl, evaluated in-process.** Write composable rules with variables, functions, and imports in `~/.config/nicol/config.pkl` — evaluated in ~4.3 ms via [pklr](https://github.com/jdx/pklr) with no external `pkl` CLI.
-- **Native picker on demand.** Hold `Option` while clicking a link (or set `browser = "picker"`) to open a native `NSMenu` at the cursor with `1`–`9` shortcuts and `c` to copy the URL.
-- **Clean URLs by default.** Strips common tracking query parameters (`utm_*`, `fbclid`, `gclid`, etc.) while keeping useful params like YouTube timestamps.
-- **Pure AppKit.** No Electron, no SwiftUI, no Metal/GPU.
+- **Always the right browser or app.** Open links in Ardia, Safari, Chrome, Figma, Discord, Zoom, or any Mac app based on the domain, path, URL pattern, or the app you clicked from.
+- **Rules as code.** Write your routing rules in [Pkl](./docs/configuration.md) — easy to version in dotfiles and compose with variables, helper functions, and imports.
+- **A picker only when you want one.** Hold `Option` while clicking a link (or set a rule to ask) to pick a browser right at your cursor with `1`–`9`, or press `c` to copy the URL.
+- **Cleaner links automatically.** Removes common tracking parameters before the page opens while keeping useful ones like YouTube timestamps.
+- **Out of your way.** No menu bar icon and zero memory used while idle — Nicol only runs when you click a link.
 
 ## Install
 
@@ -31,32 +30,9 @@ Or with Nix:
 nix profile install github:x-ryoppippi/nicol
 ```
 
-Requires an Apple silicon Mac running macOS 13 or later. You can also download `Nicol-macos-arm64.zip` from the [latest release](https://github.com/x-ryoppippi/nicol/releases/latest), or [build from source](./docs/development.md).
+Requires an Apple silicon Mac running macOS 13 or later. You can also download `Nicol-macos-arm64.zip` from the [latest release](https://github.com/x-ryoppippi/nicol/releases/latest), or [build it from source](./docs/development.md). After installing, set **Nicol** as your default web browser in **System Settings → Desktop & Dock → Default web browser**.
 
-Then set **Nicol** as your default web browser in **System Settings → Desktop & Dock → Default web browser**.
-
-## CLI Usage
-
-```sh
-# Generate ~/.config/nicol/config.pkl with your installed browsers
-nicol init
-
-# List detected browsers and bundle IDs
-nicol browsers
-
-# Dry-run routing rules
-nicol test "https://www.figma.com/file/123?utm_source=slack"
-
-# Open a URL (add --picker to force the menu)
-nicol open "https://example.com" --picker
-```
-
-## Docs
-
-- [Configuration](./docs/configuration.md)
-- [Inspiration & Performance](./docs/inspiration.md)
-- [Development](./docs/development.md)
-- [Releasing](./docs/releasing.md)
+Everything else is in the [configuration guide](./docs/configuration.md). The [performance and architecture notes](./docs/performance.md) and [release process](./docs/releasing.md) are documented alongside it.
 
 Inspired by [Finicky](https://github.com/johnste/finicky), [Velja](https://sindresorhus.com/velja), and [other projects](./docs/inspiration.md).
 
