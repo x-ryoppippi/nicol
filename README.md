@@ -10,9 +10,12 @@ No Electron, no SwiftUI, no Metal/GPU.
 - Native `NSMenu` browser picker at cursor (`Option` + click or `browser = "picker"`), with `1`–`9` shortcuts and **Copy URL** (`c`).
 - Optional lightweight tracking parameter stripping (`utm_*`, `fbclid`, `gclid`, etc.).
 
-## Build & Install
+## Install
 
 ```sh
+# Homebrew (macOS arm64)
+brew install --cask x-ryoppippi/tap/nicol
+
 # Build via Nix
 nix build .#app
 cp -R result /Applications/Nicol.app
