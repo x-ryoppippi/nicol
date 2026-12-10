@@ -1,4 +1,6 @@
-# Nicol
+# `Nicol`
+
+#### Named after the [_Nicol prism_](https://en.wikipedia.org/wiki/Nicol_prism) — an optical prism that splits one beam of light into separate paths.
 
 Ultra-lightweight macOS URL router & browser picker written in Rust + pure AppKit (`objc2-app-kit`).
 No Electron, no SwiftUI, no Metal/GPU.
