@@ -14,12 +14,16 @@
         inherit rustToolchain;
         inherit (inputs) crane;
       };
+      default = pkgs.runCommand "linkmux-${app.version}" { } ''
+        mkdir -p "$out/Applications" "$out/bin"
+        cp -R "${app}" "$out/Applications/Linkmux.app"
+        ln -s "../Applications/Linkmux.app/Contents/MacOS/linkmux" "$out/bin/linkmux"
+      '';
     in
     {
       _module.args = { inherit rustToolchain; };
       packages = {
-        inherit app;
-        default = app;
+        inherit app default;
         linkmux = app.binary;
         rust-toolchain = rustToolchain;
       };
