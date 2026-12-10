@@ -2,9 +2,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="Linkmux"
-BIN_NAME="linkmux"
-BUNDLE_ID="com.ryoppippi.linkmux"
+APP_NAME="Nicol"
+BIN_NAME="nicol"
+BUNDLE_ID="com.ryoppippi.nicol"
 APP_DIR="${ROOT_DIR}/target/bundle/${APP_NAME}.app"
 
 cd "$ROOT_DIR"

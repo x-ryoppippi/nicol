@@ -14,17 +14,17 @@
         inherit rustToolchain;
         inherit (inputs) crane;
       };
-      default = pkgs.runCommand "linkmux-${app.version}" { } ''
+      default = pkgs.runCommand "nicol-${app.version}" { } ''
         mkdir -p "$out/Applications" "$out/bin"
-        cp -R "${app}" "$out/Applications/Linkmux.app"
-        ln -s "../Applications/Linkmux.app/Contents/MacOS/linkmux" "$out/bin/linkmux"
+        cp -R "${app}" "$out/Applications/Nicol.app"
+        ln -s "../Applications/Nicol.app/Contents/MacOS/nicol" "$out/bin/nicol"
       '';
     in
     {
       _module.args = { inherit rustToolchain; };
       packages = {
         inherit app default;
-        linkmux = app.binary;
+        nicol = app.binary;
         rust-toolchain = rustToolchain;
       };
     };

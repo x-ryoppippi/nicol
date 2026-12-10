@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
-pub const APP_BUNDLE_ID: &str = "com.ryoppippi.linkmux";
+pub const APP_BUNDLE_ID: &str = "com.ryoppippi.nicol";
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -104,16 +104,16 @@ impl Default for Config {
 }
 
 pub fn config_path() -> PathBuf {
-    if let Ok(custom) = std::env::var("LINKMUX_CONFIG") {
+    if let Ok(custom) = std::env::var("NICOL_CONFIG") {
         return PathBuf::from(custom);
     }
     if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
-        return PathBuf::from(xdg).join("linkmux").join("config.pkl");
+        return PathBuf::from(xdg).join("nicol").join("config.pkl");
     }
     let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
     PathBuf::from(home)
         .join(".config")
-        .join("linkmux")
+        .join("nicol")
         .join("config.pkl")
 }
 
@@ -138,7 +138,7 @@ pub fn sample_config(detected_browsers: &[(String, String)]) -> String {
         .unwrap_or("com.apple.Safari");
 
     let mut out = String::new();
-    out.push_str("// Linkmux configuration (Pkl)\n");
+    out.push_str("// Nicol configuration (Pkl)\n");
     out.push_str(&format!("defaultBrowser = \"{default_id}\"\n"));
     out.push_str("pickerModifier = \"option\" // option | command | shift | control | none\n");
     out.push_str("idleExitSeconds = 3       // 0 = stay resident, >0 = exit after idle (0 MB when unused)\n");

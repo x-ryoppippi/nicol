@@ -25,7 +25,7 @@
     in
     {
       devShells.default = pkgs.mkShell {
-        inputsFrom = [ config.packages.linkmux ];
+        inputsFrom = [ config.packages.nicol ];
         packages =
           with pkgs;
           [

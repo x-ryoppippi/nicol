@@ -16,7 +16,7 @@ use std::path::Path;
 
 const COPY_URL_TAG: isize = -100;
 
-/// Discover installed apps registered to open https:// URLs (excluding Linkmux itself).
+/// Discover installed apps registered to open https:// URLs (excluding Nicol itself).
 pub fn discover_browsers() -> Vec<(String, String)> {
     let ws = NSWorkspace::sharedWorkspace();
     let probe = NSString::from_str("https://example.com");
@@ -236,7 +236,7 @@ pub fn show_picker(mtm: MainThreadMarker, cfg: &Config, url_str: &str) {
         } else if let Some(chosen) = browsers.get(tag as usize)
             && let Err(e) = open_url_in_browser(url_str, &chosen.bundle_id)
         {
-            eprintln!("linkmux: {e}");
+            eprintln!("nicol: {e}");
         }
     }
 }
@@ -253,7 +253,7 @@ pub fn handle_single_url(
         RouteDecision::ShowPicker => show_picker(mtm, cfg, &res.url),
         RouteDecision::OpenIn(browser) => {
             if let Err(e) = open_url_in_browser(&res.url, &browser) {
-                eprintln!("linkmux: {e}");
+                eprintln!("nicol: {e}");
                 // Fallback to picker if configured browser isn't installed
                 show_picker(mtm, cfg, &res.url);
             }
@@ -284,7 +284,7 @@ define_class!(
         fn open_urls(&self, _application: &NSApplication, urls: &NSArray<NSURL>) {
             let mtm = self.mtm();
             let cfg = config::load_config().unwrap_or_else(|e| {
-                eprintln!("linkmux: {e}");
+                eprintln!("nicol: {e}");
                 Config::default()
             });
             let source_app = frontmost_app_bundle_id();
@@ -370,7 +370,7 @@ pub fn run_cli_open(raw_url: &str, force_picker: bool) {
     app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
 
     let cfg = config::load_config().unwrap_or_else(|e| {
-        eprintln!("linkmux: {e}");
+        eprintln!("nicol: {e}");
         Config::default()
     });
     let source_app = frontmost_app_bundle_id();

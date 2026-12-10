@@ -29,7 +29,7 @@ ci-build:
     nix build --no-link {{ prepend('.#checks.' + system + '.', rust_checks) }}
     nix build .#app
 
-# Build and ad-hoc sign Linkmux.app into target/bundle/Linkmux.app
+# Build and ad-hoc sign Nicol.app into target/bundle/Nicol.app
 bundle:
     ./scripts/bundle.sh
 

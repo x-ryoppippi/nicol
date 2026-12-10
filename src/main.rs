@@ -11,14 +11,14 @@ use std::process;
 fn print_help() {
     println!(
         "\
-linkmux - ultra-lightweight macOS URL router & browser picker
+nicol - ultra-lightweight macOS URL router & browser picker
 
 USAGE:
-  linkmux                                 Run as macOS URL handler (AppKit)
-  linkmux init [--force]                  Create default config at ~/.config/linkmux/config.pkl
-  linkmux browsers                        List installed browsers and their bundle IDs
-  linkmux test <url> [--source <bid>]     Dry-run routing rules for a URL
-  linkmux open <url> [--picker]           Open a URL using rules (or show picker)
+  nicol                                 Run as macOS URL handler (AppKit)
+  nicol init [--force]                  Create default config at ~/.config/nicol/config.pkl
+  nicol browsers                        List installed browsers and their bundle IDs
+  nicol test <url> [--source <bid>]     Dry-run routing rules for a URL
+  nicol open <url> [--picker]           Open a URL using rules (or show picker)
 "
     );
 }
@@ -82,7 +82,7 @@ fn main() {
         }
         "test" => {
             if args.len() < 2 {
-                eprintln!("Usage: linkmux test <url> [--source <bundle_id>] [--picker]");
+                eprintln!("Usage: nicol test <url> [--source <bundle_id>] [--picker]");
                 process::exit(1);
             }
             let raw_url = &args[1];
@@ -118,7 +118,7 @@ fn main() {
         }
         "open" => {
             if args.len() < 2 {
-                eprintln!("Usage: linkmux open <url> [--picker]");
+                eprintln!("Usage: nicol open <url> [--picker]");
                 process::exit(1);
             }
             let raw_url = &args[1];

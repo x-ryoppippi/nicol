@@ -1,5 +1,5 @@
 {
-  description = "Linkmux ultra-lightweight macOS URL router and browser picker";
+  description = "Nicol ultra-lightweight macOS URL router and browser picker";
 
   nixConfig = {
     extra-substituters = [ "https://ryoppippi.cachix.org" ];

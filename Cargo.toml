@@ -1,10 +1,10 @@
 [package]
-name = "linkmux"
+name = "nicol"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 publish = false
-homepage = "https://github.com/x-ryoppippi/linkmux"
+homepage = "https://github.com/x-ryoppippi/nicol"
 description = "Ultra-lightweight macOS URL router and browser picker built with Rust + AppKit"
 license = "MIT"
 

@@ -285,7 +285,7 @@ rules = new Listing {
   }
 }
 "#;
-        let tmp = std::env::temp_dir().join("linkmux-test-config.pkl");
+        let tmp = std::env::temp_dir().join("nicol-test-config.pkl");
         std::fs::write(&tmp, pkl_src).unwrap();
         let cfg = crate::config::load_config_from(&tmp).unwrap();
         let _ = std::fs::remove_file(&tmp);

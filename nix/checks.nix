@@ -2,7 +2,7 @@
   perSystem =
     { config, pkgs, ... }:
     let
-      inherit (config.packages) linkmux;
+      inherit (config.packages) nicol;
       repoCheck =
         name: inputs: script:
         pkgs.runCommand name { nativeBuildInputs = [ pkgs.nushell ] ++ inputs; } ''
@@ -14,11 +14,11 @@
     {
       checks = {
         inherit (config.packages) app;
-        lint-and-test = linkmux.lintAndTest;
-        gitleaks = repoCheck "linkmux-gitleaks" [ pkgs.gitleaks ] ''
+        lint-and-test = nicol.lintAndTest;
+        gitleaks = repoCheck "nicol-gitleaks" [ pkgs.gitleaks ] ''
           ^gitleaks detect --source . --config .gitleaks.toml --no-git --redact
         '';
-        nushell-ide-check = repoCheck "linkmux-nushell-ide-check" [ ] ''
+        nushell-ide-check = repoCheck "nicol-nushell-ide-check" [ ] ''
           let errors = glob scripts/**/*.nu | each {|script|
             nu --no-config-file --ide-check 10 $script | complete | get stdout | lines | each { from json }
             | where severity? == "Error" | insert file $script

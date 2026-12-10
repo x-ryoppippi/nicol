@@ -32,7 +32,7 @@ let
     }
   );
   commonArgs = {
-    pname = "linkmux";
+    pname = "nicol";
     inherit src version;
     strictDeps = true;
   };
@@ -50,7 +50,7 @@ let
   lintAndTest = craneLib.mkCargoDerivation (
     debugArgs
     // {
-      pname = "linkmux-lint-and-test";
+      pname = "nicol-lint-and-test";
       cargoArtifacts = debugArtifacts;
       buildPhaseCargoCommand = ''
         cargo clippy --all-targets --locked -- -D warnings
@@ -62,7 +62,7 @@ let
     }
   );
   metadata = {
-    description = "Linkmux ultra-lightweight macOS URL router and browser picker";
+    description = "Nicol ultra-lightweight macOS URL router and browser picker";
     license = lib.licenses.mit;
     maintainers = [ lib.maintainers.ryoppippi ];
     platforms = [ "aarch64-darwin" ];
@@ -75,15 +75,15 @@ let
         inherit commonArgs lintAndTest;
       };
       meta = metadata // {
-        mainProgram = "linkmux";
+        mainProgram = "nicol";
       };
     }
   );
-  plist = runCommand "linkmux-Info.plist" { } ''
+  plist = runCommand "nicol-Info.plist" { } ''
     substitute ${./packaging/Info.plist} "$out" --subst-var-by version ${version}
   '';
   appIcon =
-    runCommand "linkmux.icns"
+    runCommand "nicol.icns"
       {
         nativeBuildInputs = [
           nushell
@@ -97,13 +97,13 @@ let
       '';
 in
 stdenvNoCC.mkDerivation {
-  pname = "linkmux-app";
-  name = "Linkmux.app";
+  pname = "nicol-app";
+  name = "Nicol.app";
   inherit version;
   dontUnpack = true;
   installPhase = ''
     mkdir -p "$out/Contents/MacOS" "$out/Contents/Resources"
-    cp ${lib.getExe binary} "$out/Contents/MacOS/linkmux"
+    cp ${lib.getExe binary} "$out/Contents/MacOS/nicol"
     cp ${plist} "$out/Contents/Info.plist"
     cp ${appIcon} "$out/Contents/Resources/AppIcon.icns"
   '';
