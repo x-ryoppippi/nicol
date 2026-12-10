@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   perSystem =
     {
@@ -19,23 +20,8 @@
     {
       checks = {
         inherit (config.packages) app changelogithub;
+        inherit (nicol) licences hawk;
         lint-and-test = nicol.lintAndTest;
-        cargo-deny =
-          pkgs.runCommand "nicol-cargo-deny"
-            {
-              nativeBuildInputs = [
-                rustToolchain
-                pkgs.cargo-deny
-              ];
-            }
-            ''
-              export HOME=$TMPDIR CARGO_HOME=$TMPDIR/cargo
-              mkdir -p "$CARGO_HOME"
-              cp ${nicol.cargoVendorDir}/config.toml "$CARGO_HOME/config.toml"
-              cd ${nicol.commonArgs.src}
-              cargo deny --offline --locked --config ${../deny.toml} check licenses
-              touch "$out"
-            '';
         treefmt-typos-report-only =
           pkgs.runCommand "nicol-treefmt-typos-report-only"
             { nativeBuildInputs = [ config.treefmt.build.wrapper ]; }
@@ -57,6 +43,17 @@
               fi
               touch $out
             '';
+        dependency-cache-keys = import ./tests/dependency-cache-keys.nix {
+          inherit pkgs rustToolchain;
+          inherit (inputs) crane;
+          inherit (nicol) commonArgs vendored;
+          inherit (config.packages) cargo-hawk;
+        };
+        homebrew-tap = repoCheck "nicol-homebrew-tap" [ ] "nu scripts/tests/homebrew-tap.nu";
+        nightly = repoCheck "nicol-nightly" [ ] "nu scripts/tests/nightly.nu";
+        size = repoCheck "nicol-size" [ ] "nu scripts/tests/size.nu";
+        renovate = repoCheck "nicol-renovate" [ ] "nu scripts/tests/renovate.nu";
+        commit-title = repoCheck "nicol-commit-title" [ ] "nu scripts/tests/commit-title.nu";
         gitleaks = repoCheck "nicol-gitleaks" [ pkgs.gitleaks ] ''
           ^gitleaks detect --source . --config .gitleaks.toml --no-git --redact
         '';

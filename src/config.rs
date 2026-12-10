@@ -1,55 +1,55 @@
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
-pub const APP_BUNDLE_ID: &str = "com.ryoppippi.nicol";
+pub(crate) const APP_BUNDLE_ID: &str = "com.ryoppippi.nicol";
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Config {
     #[serde(default = "default_browser_id", alias = "default_browser")]
-    pub default_browser: String,
+    pub(crate) default_browser: String,
 
     #[serde(default = "default_picker_modifier", alias = "picker_modifier")]
-    pub picker_modifier: ModifierKey,
+    pub(crate) picker_modifier: ModifierKey,
 
     #[serde(default = "default_idle_exit_seconds", alias = "idle_exit_seconds")]
-    pub idle_exit_seconds: u64,
+    pub(crate) idle_exit_seconds: u64,
 
     #[serde(default = "default_true", alias = "strip_tracking_params")]
-    pub strip_tracking_params: bool,
+    pub(crate) strip_tracking_params: bool,
 
     #[serde(default)]
-    pub browsers: Vec<BrowserEntry>,
+    pub(crate) browsers: Vec<BrowserEntry>,
 
     #[serde(default)]
-    pub rules: Vec<Rule>,
+    pub(crate) rules: Vec<Rule>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BrowserEntry {
-    pub name: String,
+    pub(crate) name: String,
     #[serde(alias = "bundle_id")]
-    pub bundle_id: String,
+    pub(crate) bundle_id: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Rule {
-    pub browser: String,
+    pub(crate) browser: String,
 
-    pub host: Option<String>,
+    pub(crate) host: Option<String>,
 
     #[serde(default)]
-    pub hosts: Vec<String>,
+    pub(crate) hosts: Vec<String>,
 
-    pub path: Option<String>,
+    pub(crate) path: Option<String>,
 
     #[serde(alias = "url_regex")]
-    pub url_regex: Option<String>,
+    pub(crate) url_regex: Option<String>,
 
     #[serde(alias = "source_app")]
-    pub source_app: Option<String>,
+    pub(crate) source_app: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -110,7 +110,7 @@ pub fn load_config() -> Result<Config, String> {
     load_config_from(&path)
 }
 
-pub fn load_config_from(path: &Path) -> Result<Config, String> {
+pub(crate) fn load_config_from(path: &Path) -> Result<Config, String> {
     if !path.exists() {
         return Ok(Config::default());
     }

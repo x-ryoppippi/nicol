@@ -32,6 +32,9 @@
             rustWithEditorSupport
             nushell
             just
+            oxipng
+            config.packages.blacksmith
+            config.packages.cargo-hawk
           ]
           ++ formatters
           ++ [ config.repo-hooks.runner ];

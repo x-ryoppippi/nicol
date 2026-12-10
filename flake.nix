@@ -34,8 +34,10 @@
         ./nix/repo-hooks.nix
         ./nix/packages.nix
         ./nix/treefmt.nix
+        ./nix/pnpm.nix
         ./nix/checks.nix
         ./nix/dev-shell.nix
+        ./nix/hawk.nix
       ];
     };
 }

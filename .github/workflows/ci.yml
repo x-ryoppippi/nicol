@@ -27,13 +27,66 @@ jobs:
       - uses: ./.github/actions/setup-nix-cache
       - run: nix run --inputs-from . nixpkgs#just -- ci-check
 
-  build:
-    runs-on: blacksmith-12vcpu-macos-26
-    timeout-minutes: 30
+  changes:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/setup-nix-cache
+      - id: diff
+        name: Decide whether the app could have changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+          QUEUE_HEAD: ${{ github.event.merge_group.head_sha }}
+        run: ./scripts/ci-changes.nu
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: blacksmith-12vcpu-macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-nix-cache
       - run: nix run --inputs-from . nixpkgs#just -- ci-build
+
+      - run: nix run --inputs-from . nixpkgs#just -- bundle-archive "$RUNNER_TEMP/Nicol.app.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Nicol.app
+          path: ${{ runner.temp }}/Nicol.app.tar.gz
+          if-no-files-found: error
+
+      - name: Measure the app's size
+        continue-on-error: true
+        run: nix run --inputs-from . nixpkgs#just -- size-measure --commit "$GITHUB_SHA" --out "$RUNNER_TEMP/size/size.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true
+        with:
+          name: size
+          path: ${{ runner.temp }}/size/size.json
+          if-no-files-found: error
+      - name: Compare the app's size with main
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          nix run --inputs-from . nixpkgs#just -- size-report "$RUNNER_TEMP/size/size.json" --repo "$GITHUB_REPOSITORY" --commit "$HEAD"
+          >> "$GITHUB_STEP_SUMMARY"

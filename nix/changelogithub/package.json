@@ -1,5 +1,5 @@
 {
-	"name": "patchbay-changelogithub",
+	"name": "nicol-changelogithub",
 	"private": true,
 	"description": "Pins changelogithub, which writes the stable release's notes",
 	"dependencies": {

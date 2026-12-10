@@ -1,4 +1,4 @@
-def main [svg: path, output: path] {
+def main [svg: path, fonts: path, output: path] {
     let scratch = mktemp --directory
     let failure = try {
         for size in [16 32 128 256 512] {
@@ -7,7 +7,7 @@ def main [svg: path, output: path] {
                 let suffix = if $scale == 2 { '@2x' } else { '' }
                 let stem = $scratch | path join $'icon_($size)x($size)($suffix)'
                 let png = $'($stem).png'
-                ^resvg --skip-system-fonts --width $pixels --height $pixels $svg $png
+                ^resvg --skip-system-fonts --use-fonts-dir $fonts --width $pixels --height $pixels $svg $png
                 if $scale == 1 and $size in [16 32] {
                     ^icnsutil convert $'($stem).argb' $png
                     rm $png

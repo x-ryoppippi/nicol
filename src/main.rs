@@ -1,8 +1,6 @@
-mod config;
-mod router;
-
 #[cfg(target_os = "macos")]
-mod macos;
+use nicol::macos;
+use nicol::{config, router};
 
 use std::env;
 use std::fs;

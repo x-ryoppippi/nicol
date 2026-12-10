@@ -34,7 +34,7 @@ jobs:
           if [ "$HAS_CLIENT_ID" = true ] && [ "$HAS_PRIVATE_KEY" = true ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice title=No release pull request::Add the RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY secrets to run tagpr."
+            echo "::notice title=No release pull request::Add the RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY repository secrets to run tagpr (docs/releasing.md#release-app)."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
       - id: app-token
@@ -64,9 +64,15 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: ./.github/workflows/release.yml
+    uses: ./.github/workflows/package.yml
     with:
+      channel: stable
       ref: ${{ needs.tagpr.outputs.tag }}
     secrets:
       RELEASE_APP_CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
+      DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+      NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+      NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+      NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}

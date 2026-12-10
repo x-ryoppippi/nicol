@@ -1,7 +1,12 @@
 {
   pkgs,
   crane,
+  cargo-about,
+  cargo-hawk,
+  cargo-deny,
+  inter,
   lib,
+  linkFarm,
   nushell,
   oxipng,
   python3Packages,
@@ -22,69 +27,59 @@ let
       ./src
     ];
   };
-  craneLib = (crane.mkLib pkgs).overrideScope (
-    _: prev: {
-      buildDepsOnly = args: prev.buildDepsOnly (args // { version = "0.0.0"; });
-      cargo = rustToolchain;
-      rustc = rustToolchain;
-      clippy = rustToolchain;
-      rustfmt = rustToolchain;
-    }
-  );
-  cargoVendorDir = craneLib.vendorCargoDeps { inherit src; };
   commonArgs = {
     pname = "nicol";
-    inherit src version cargoVendorDir;
-    strictDeps = true;
+    inherit src version;
   };
-  releaseArgs = commonArgs // {
-    CARGO_PROFILE = "release";
-    cargoExtraArgs = "--locked";
-    doCheck = false;
+  vendored = import ./nix/cargo-vendor.nix {
+    craneLib = (crane.mkLib pkgs).overrideToolchain rustToolchain;
   };
-  debugArgs = commonArgs // {
-    CARGO_PROFILE = "dev";
-    cargoExtraArgs = "--locked";
+  noticeTexts = linkFarm "nicol-notice-texts" { };
+  artifacts = import ./nix/cargo-artifacts.nix {
+    inherit
+      pkgs
+      rustToolchain
+      crane
+      commonArgs
+      vendored
+      cargo-hawk
+      ;
   };
-  releaseArtifacts = craneLib.buildDepsOnly releaseArgs;
-  debugArtifacts = craneLib.buildDepsOnly debugArgs;
-  lintAndTest = craneLib.mkCargoDerivation (
-    debugArgs
-    // {
-      pname = "nicol-lint-and-test";
-      cargoArtifacts = debugArtifacts;
-      buildPhaseCargoCommand = ''
-        cargo clippy --all-targets --locked -- -D warnings
-      '';
-      checkPhaseCargoCommand = "cargo test --locked";
-      doCheck = true;
-      doInstallCargoArtifacts = false;
-      installPhaseCommand = "touch $out";
-    }
-  );
   metadata = {
     description = "Nicol ultra-lightweight macOS URL router and browser picker";
     license = lib.licenses.mit;
     maintainers = [ lib.maintainers.ryoppippi ];
     platforms = [ "aarch64-darwin" ];
   };
-  binary = craneLib.buildPackage (
-    releaseArgs
-    // {
-      cargoArtifacts = releaseArtifacts;
-      passthru = {
-        inherit commonArgs lintAndTest cargoVendorDir;
-      };
-      meta = metadata // {
-        mainProgram = "nicol";
-      };
-    }
-  );
+  binary = artifacts.cargoBinary.overrideAttrs {
+    passthru = artifacts // {
+      inherit commonArgs licences;
+      inherit vendored;
+    };
+    meta = metadata // {
+      mainProgram = "nicol";
+    };
+  };
+  licences =
+    runCommand "nicol-licences"
+      {
+        nativeBuildInputs = [
+          rustToolchain
+          cargo-about
+          cargo-deny
+          nushell
+        ];
+      }
+      ''
+        nu --no-config-file ${./packaging/notices.nu} "$out" ${src} \
+          ${vendored}/config.toml ${./deny.toml} ${./packaging/third-party.toml} ${noticeTexts}
+      '';
   plist = runCommand "nicol-Info.plist" { } ''
     substitute ${./packaging/Info.plist} "$out" --subst-var-by version ${version}
   '';
-  appIcon =
-    runCommand "nicol.icns"
+  icns =
+    name: svg:
+    runCommand name
       {
         nativeBuildInputs = [
           nushell
@@ -94,22 +89,25 @@ let
         ];
       }
       ''
-        nu --no-config-file ${./scripts/render-icon.nu} ${./packaging/icon.svg} "$out"
+        nu --no-config-file ${./scripts/render-icon.nu} ${svg} ${inter}/share/fonts "$out"
       '';
+  appIcon = icns "nicol.icns" ./packaging/icon.svg;
+  nightlyIcon = icns "nicol-nightly.icns" ./packaging/nightly-icon.svg;
 in
 stdenvNoCC.mkDerivation {
   pname = "nicol-app";
   name = "Nicol.app";
   inherit version;
   dontUnpack = true;
+  dontFixup = true;
+
   installPhase = ''
-    mkdir -p "$out/Contents/MacOS" "$out/Contents/Resources"
-    cp ${lib.getExe binary} "$out/Contents/MacOS/nicol"
-    cp ${plist} "$out/Contents/Info.plist"
-    cp ${appIcon} "$out/Contents/Resources/AppIcon.icns"
+    runHook preInstall
+    ${lib.getExe nushell} --no-config-file ${./scripts/install-app.nu} \
+      ${binary}/bin/nicol ${licences} ${plist} "$out" ${appIcon} ${nightlyIcon}
+    runHook postInstall
   '';
-  passthru = {
-    inherit binary plist appIcon;
-  };
+
+  passthru = { inherit binary; };
   meta = metadata;
 }

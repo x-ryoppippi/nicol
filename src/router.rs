@@ -20,7 +20,7 @@ const TRACKING_PARAMS: &[&str] = &[
     "s", "t",
 ];
 
-pub fn clean_url(raw: &str, strip_tracking: bool) -> String {
+fn clean_url(raw: &str, strip_tracking: bool) -> String {
     if !strip_tracking {
         return raw.to_string();
     }
@@ -204,7 +204,7 @@ fn host_glob_match(pattern: &str, host: &str) -> bool {
     glob_match(pattern, host)
 }
 
-pub fn glob_match(pattern: &str, text: &str) -> bool {
+fn glob_match(pattern: &str, text: &str) -> bool {
     let p: Vec<char> = pattern.chars().collect();
     let t: Vec<char> = text.chars().collect();
     let (mut pi, mut ti) = (0usize, 0usize);

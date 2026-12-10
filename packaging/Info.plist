@@ -7,7 +7,7 @@
     <key>CFBundleExecutable</key>
     <string>nicol</string>
     <key>CFBundleIconFile</key>
-    <string>AppIcon</string>
+    <string>nicol</string>
     <key>CFBundleIdentifier</key>
     <string>com.ryoppippi.nicol</string>
     <key>CFBundleInfoDictionaryVersion</key>

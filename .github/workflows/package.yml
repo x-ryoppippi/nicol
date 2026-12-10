@@ -1,0 +1,154 @@
+name: Package
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: '"stable" or "nightly"'
+        required: true
+        type: string
+      ref:
+        description: The commit or tag to build
+        required: true
+        type: string
+    secrets:
+      RELEASE_APP_CLIENT_ID:
+        description: The release App's client ID, to move the protected nightly tag and update the Homebrew tap
+        required: true
+      RELEASE_APP_PRIVATE_KEY:
+        description: The release App's private key, to move the protected nightly tag and update the Homebrew tap
+        required: true
+      DEVELOPER_ID_P12:
+        description: The Developer ID Application certificate and key, as base64 of a .p12
+        required: true
+      DEVELOPER_ID_P12_PASSWORD:
+        required: true
+      NOTARY_KEY:
+        description: An App Store Connect API key (.p8 contents) for notarytool
+        required: true
+      NOTARY_KEY_ID:
+        required: true
+      NOTARY_ISSUER:
+        required: true
+
+permissions: {}
+
+jobs:
+  package:
+    runs-on: ${{ inputs.channel == 'nightly' && github.event_name == 'schedule' && 'blacksmith-12vcpu-macos-26;scheduling=flex' || 'blacksmith-12vcpu-macos-26' }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    env:
+      CHANNEL: ${{ inputs.channel }}
+    steps:
+      - id: nightly-token
+        if: inputs.channel == 'nightly'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-nix-cache
+        with:
+          save: 'false'
+
+      - name: Import the Developer ID certificate
+        env:
+          P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security import "$RUNNER_TEMP/developer-id.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/developer-id.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain"
+
+      - name: Package
+        env:
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          export NOTARY_KEY_PATH="$RUNNER_TEMP/notary.p8"
+          printf '%s' "$NOTARY_KEY" > "$NOTARY_KEY_PATH"
+          nix run --inputs-from . nixpkgs#just -- package-release "$CHANNEL"
+          rm "$NOTARY_KEY_PATH"
+
+      - name: Publish the stable release
+        if: inputs.channel == 'stable'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.ref }}
+        run: |
+          nix run .#changelogithub -- --to "$TAG"
+          gh release upload "$TAG" dist/Nicol-macos-arm64.zip dist/Nicol-macos-arm64.dmg dist/update.json --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Publish the nightly prerelease
+        if: inputs.channel == 'nightly'
+        env:
+          GH_TOKEN: ${{ steps.nightly-token.outputs.token }}
+        run: |
+          sha="$(git rev-parse HEAD)"
+          draft="$(gh release view nightly --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2> /dev/null || echo missing)"
+          if [ "$draft" = missing ]; then
+            gh release create nightly --repo "$GITHUB_REPOSITORY" --draft --prerelease --title Nightly --notes ""
+          fi
+          gh release upload nightly dist/Nicol-macos-arm64.zip dist/Nicol-macos-arm64.dmg --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload nightly dist/update.json --clobber --repo "$GITHUB_REPOSITORY"
+          if [ "$draft" = false ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/nightly" -f sha="$sha" -F force=true > /dev/null
+          else
+            gh release edit nightly --repo "$GITHUB_REPOSITORY" --draft=false --target "$sha"
+          fi
+          gh release edit nightly --repo "$GITHUB_REPOSITORY" --prerelease --notes "Built from $sha."
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+
+  homebrew:
+    needs: package
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - id: tap-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: homebrew-tap
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-nix-cache
+        with:
+          save: 'false'
+
+      - name: Update the Homebrew tap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAP_TOKEN: ${{ steps.tap-token.outputs.token }}
+          CHANNEL: ${{ inputs.channel }}
+          REF: ${{ inputs.ref }}
+        run: nix run --inputs-from . nixpkgs#just -- homebrew-tap "$CHANNEL" "$GITHUB_REPOSITORY" "$REF"

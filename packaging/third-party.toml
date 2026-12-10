@@ -1,0 +1,15 @@
+[[crate]]
+names = [
+	"objc2",
+	"objc2-encode",
+	"objc2-foundation",
+	"objc2-app-kit",
+	"objc2-core-foundation",
+	"objc-sys",
+	"block2",
+]
+copyright = ["Copyright (c) Steven Sheldon", "Copyright 2026 Mads Marquart"]
+
+[[crate]]
+names = ["libm"]
+copyright = []

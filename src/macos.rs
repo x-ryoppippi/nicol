@@ -64,7 +64,7 @@ fn resolve_app_url(target: &str) -> Option<Retained<NSURL>> {
     ws.URLForApplicationWithBundleIdentifier(&ns_bid)
 }
 
-pub fn open_url_in_browser(url_str: &str, target: &str) -> Result<(), String> {
+fn open_url_in_browser(url_str: &str, target: &str) -> Result<(), String> {
     let ns_url_str = NSString::from_str(url_str);
     let url = NSURL::URLWithString(&ns_url_str).ok_or_else(|| format!("Invalid URL: {url_str}"))?;
     let app_url = resolve_app_url(target).ok_or_else(|| format!("Application not found: {target}"))?;
@@ -142,7 +142,7 @@ impl MenuTarget {
     }
 }
 
-pub fn show_picker(mtm: MainThreadMarker, cfg: &Config, url_str: &str) {
+fn show_picker(mtm: MainThreadMarker, cfg: &Config, url_str: &str) {
     let browsers = picker_browsers(cfg);
     if browsers.is_empty() {
         let _ = open_url_in_browser(url_str, &cfg.default_browser);
@@ -238,7 +238,7 @@ pub fn show_picker(mtm: MainThreadMarker, cfg: &Config, url_str: &str) {
     }
 }
 
-pub fn handle_single_url(
+fn handle_single_url(
     mtm: MainThreadMarker,
     cfg: &Config,
     raw_url: &str,
