@@ -2,6 +2,10 @@
   pkgs,
   crane,
   lib,
+  nushell,
+  oxipng,
+  python3Packages,
+  resvg,
   runCommand,
   rustToolchain,
   stdenvNoCC,
@@ -78,6 +82,19 @@ let
   plist = runCommand "linkmux-Info.plist" { } ''
     substitute ${./packaging/Info.plist} "$out" --subst-var-by version ${version}
   '';
+  appIcon =
+    runCommand "linkmux.icns"
+      {
+        nativeBuildInputs = [
+          nushell
+          oxipng
+          python3Packages.icnsutil
+          resvg
+        ];
+      }
+      ''
+        nu --no-config-file ${./scripts/render-icon.nu} ${./packaging/icon.svg} "$out"
+      '';
 in
 stdenvNoCC.mkDerivation {
   pname = "linkmux-app";
@@ -88,9 +105,10 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$out/Contents/MacOS" "$out/Contents/Resources"
     cp ${lib.getExe binary} "$out/Contents/MacOS/linkmux"
     cp ${plist} "$out/Contents/Info.plist"
+    cp ${appIcon} "$out/Contents/Resources/AppIcon.icns"
   '';
   passthru = {
-    inherit binary plist;
+    inherit binary plist appIcon;
   };
   meta = metadata;
 }

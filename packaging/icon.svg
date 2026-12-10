@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#1e2433" />
+      <stop offset="55%" stop-color="#121622" />
+      <stop offset="100%" stop-color="#0b0e17" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.65" cy="0.32" r="0.65">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+      <stop offset="60%" stop-color="#6366f1" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.35" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+    <linearGradient id="branch" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.92" />
+    </linearGradient>
+    <clipPath id="squircle">
+      <path d="M334 100H690C784 100 834 112 872 150C911 189 924 241 924 334V690C924 784 912 834 874 872C835 911 783 924 690 924H334C240 924 190 912 152 874C113 835 100 783 100 690V334C100 240 112 190 150 152C189 113 241 100 334 100Z" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#bg)" />
+    <rect x="100" y="100" width="824" height="824" fill="url(#glow)" />
+  </g>
+
+  <path
+    d="M334 104H690C782 104 831 116 869 153C907 191 920 242 920 334V690C920 782 908 831 871 869C833 907 782 920 690 920H334C242 920 193 908 155 871C117 833 104 782 104 690V334C104 242 116 193 153 155C191 117 242 104 334 104Z"
+    fill="none"
+    stroke="url(#rim)"
+    stroke-width="8"
+  />
+
+  <!-- Upper branch -->
+  <path
+    d="M412 512 C510 512 536 336 694 336"
+    fill="none"
+    stroke="url(#branch)"
+    stroke-width="44"
+    stroke-linecap="round"
+  />
+  <!-- Lower branch -->
+  <path
+    d="M412 512 C510 512 536 688 694 688"
+    fill="none"
+    stroke="url(#branch)"
+    stroke-width="44"
+    stroke-linecap="round"
+  />
+  <!-- Main straight routed path (accent) -->
+  <path
+    d="M262 512 H712"
+    fill="none"
+    stroke="url(#accent)"
+    stroke-width="48"
+    stroke-linecap="round"
+  />
+
+  <!-- Input node -->
+  <circle cx="262" cy="512" r="56" fill="#0f172a" stroke="#60a5fa" stroke-width="24" />
+  <circle cx="262" cy="512" r="18" fill="#e0f2fe" />
+
+  <!-- Output nodes -->
+  <circle cx="718" cy="336" r="46" fill="#0f172a" stroke="#cbd5e1" stroke-width="20" />
+  <circle cx="732" cy="512" r="56" fill="#0f172a" stroke="#22d3ee" stroke-width="24" />
+  <circle cx="732" cy="512" r="20" fill="#cffafe" />
+  <circle cx="718" cy="688" r="46" fill="#0f172a" stroke="#cbd5e1" stroke-width="20" />
+</svg>
