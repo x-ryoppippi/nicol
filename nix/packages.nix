@@ -25,6 +25,7 @@
       packages = {
         inherit app default;
         nicol = app.binary;
+        changelogithub = pkgs.callPackage ./changelogithub { };
         rust-toolchain = rustToolchain;
       };
     };

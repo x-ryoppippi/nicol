@@ -25,6 +25,7 @@ let
         ".github/tagpr-template.md"
         "Cargo.lock"
         "flake.lock"
+        "pnpm-lock.yaml"
         "VERSION"
         "*.png"
       ];

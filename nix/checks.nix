@@ -18,7 +18,7 @@
     in
     {
       checks = {
-        inherit (config.packages) app;
+        inherit (config.packages) app changelogithub;
         lint-and-test = nicol.lintAndTest;
         cargo-deny =
           pkgs.runCommand "nicol-cargo-deny"
