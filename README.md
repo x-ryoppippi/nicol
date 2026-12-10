@@ -43,6 +43,7 @@ nicol open "https://example.com" --picker
 
 ## Docs
 
+- [Configuration](docs/configuration.md)
 - [Inspiration & Performance](docs/inspiration.md)
 
 ## Development
