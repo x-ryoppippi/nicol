@@ -28,7 +28,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Patchbay version
+      label: Nicol version
       description: Include the version or commit you are using.
     validations:
       required: true

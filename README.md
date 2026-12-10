@@ -1,30 +1,37 @@
-# `Nicol`
+<div align="center">
+    <img src="./packaging/icon.svg" alt="Nicol icon" width="112" height="112">
+    <h1>Nicol</h1>
+    <p><em>Named after the <a href="https://en.wikipedia.org/wiki/Nicol_prism">Nicol prism</a> — an optical prism that splits one beam of light into separate paths.</em></p>
+    <p><strong>Ultra-lightweight macOS URL router and browser picker, written in Rust + pure AppKit.</strong></p>
+    <p>
+        <a href="./docs/configuration.md">Configuration</a> ·
+        <a href="https://github.com/x-ryoppippi/nicol/releases/latest">Download</a> ·
+        <a href="./docs/inspiration.md">Inspiration</a> ·
+        <a href="./docs/development.md">Development</a>
+    </p>
+</div>
 
-#### Named after the [_Nicol prism_](https://en.wikipedia.org/wiki/Nicol_prism) — an optical prism that splits one beam of light into separate paths.
+## Why Nicol
 
-Ultra-lightweight macOS URL router & browser picker written in Rust + pure AppKit (`objc2-app-kit`).
-No Electron, no SwiftUI, no Metal/GPU.
-
-- **0 MB when idle** by default (launches on link click, routes, exits after `idle_exit_seconds`; ~9 MB while active).
-- Rule-based routing by host glob, path, regex, and source app (`~/.config/nicol/config.pkl`, evaluated in-process with `pklr` — no external `pkl` CLI required).
-- Native `NSMenu` browser picker at cursor (`Option` + click or `browser = "picker"`), with `1`–`9` shortcuts and **Copy URL** (`c`).
-- Optional lightweight tracking parameter stripping (`utm_*`, `fbclid`, `gclid`, etc.).
+- **0 MB when idle.** macOS launches Nicol on demand when you click a link; it routes the URL and exits after a short idle window (`~8.5 MB` active, `0 MB` at rest).
+- **Configured in Pkl, evaluated in-process.** Write composable rules with variables, functions, and imports in `~/.config/nicol/config.pkl` — evaluated in ~4.3 ms via [pklr](https://github.com/jdx/pklr) with no external `pkl` CLI.
+- **Native picker on demand.** Hold `Option` while clicking a link (or set `browser = "picker"`) to open a native `NSMenu` at the cursor with `1`–`9` shortcuts and `c` to copy the URL.
+- **Clean URLs by default.** Strips common tracking query parameters (`utm_*`, `fbclid`, `gclid`, etc.) while keeping useful params like YouTube timestamps.
+- **Pure AppKit.** No Electron, no SwiftUI, no Metal/GPU.
 
 ## Install
 
 ```sh
-# Homebrew (macOS arm64)
 brew install --cask x-ryoppippi/tap/nicol
-
-# Build via Nix
-nix build .#app
-cp -R result /Applications/Nicol.app
-codesign --force --deep --sign - /Applications/Nicol.app
-
-# Or build via Cargo
-just bundle
-cp -R target/bundle/Nicol.app /Applications/
 ```
+
+Or with Nix:
+
+```sh
+nix profile install github:x-ryoppippi/nicol
+```
+
+Requires an Apple silicon Mac running macOS 13 or later. You can also download `Nicol-macos-arm64.zip` from the [latest release](https://github.com/x-ryoppippi/nicol/releases/latest), or [build from source](./docs/development.md).
 
 Then set **Nicol** as your default web browser in **System Settings → Desktop & Dock → Default web browser**.
 
@@ -46,14 +53,21 @@ nicol open "https://example.com" --picker
 
 ## Docs
 
-- [Configuration](docs/configuration.md)
-- [Inspiration & Performance](docs/inspiration.md)
+- [Configuration](./docs/configuration.md)
+- [Inspiration & Performance](./docs/inspiration.md)
+- [Development](./docs/development.md)
+- [Releasing](./docs/releasing.md)
 
-## Development
+Inspired by [Finicky](https://github.com/johnste/finicky), [Velja](https://sindresorhus.com/velja), and [other projects](./docs/inspiration.md).
 
-```sh
-nix develop
-just ci-check
-just ci-build
-just fmt
-```
+---
+
+[MIT licence](./LICENSE) · [Contributing](./CONTRIBUTING.md) · [Sponsor](https://github.com/sponsors/ryoppippi)
+
+## Sponsors
+
+<p align="center">
+    <a href="https://github.com/sponsors/ryoppippi">
+        <img src="https://sponsors.ryoppippi.com/sponsors.png" alt="Sponsors">
+    </a>
+</p>
