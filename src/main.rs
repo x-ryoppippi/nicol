@@ -26,7 +26,6 @@ USAGE:
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
 
-    // macOS launches .app bundles with no args or with `-psn_...`
     if args.is_empty() || args[0].starts_with("-psn_") {
         #[cfg(target_os = "macos")]
         {

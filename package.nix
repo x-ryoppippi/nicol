@@ -31,9 +31,10 @@ let
       rustfmt = rustToolchain;
     }
   );
+  cargoVendorDir = craneLib.vendorCargoDeps { inherit src; };
   commonArgs = {
     pname = "nicol";
-    inherit src version;
+    inherit src version cargoVendorDir;
     strictDeps = true;
   };
   releaseArgs = commonArgs // {
@@ -72,7 +73,7 @@ let
     // {
       cargoArtifacts = releaseArtifacts;
       passthru = {
-        inherit commonArgs lintAndTest;
+        inherit commonArgs lintAndTest cargoVendorDir;
       };
       meta = metadata // {
         mainProgram = "nicol";

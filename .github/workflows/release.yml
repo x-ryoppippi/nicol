@@ -1,0 +1,130 @@
+name: Release
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The release tag to build (e.g. v1.0.1)
+        required: true
+        type: string
+    secrets:
+      RELEASE_APP_CLIENT_ID:
+        required: true
+      RELEASE_APP_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+
+jobs:
+  package:
+    runs-on: blacksmith-12vcpu-macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      sha256: ${{ steps.archive.outputs.sha256 }}
+      version: ${{ steps.archive.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-nix-cache
+        with:
+          save: 'false'
+
+      - id: archive
+        name: Build and archive Nicol.app
+        env:
+          TAG: ${{ inputs.ref }}
+        run: |
+          version="${TAG#v}"
+          nix build .#app
+          mkdir -p dist
+          cp -R -L result dist/Nicol.app
+          chmod -R u+w dist/Nicol.app
+          codesign --force --deep --sign - dist/Nicol.app
+          ditto -c -k --sequesterRsrc --keepParent dist/Nicol.app dist/Nicol-macos-arm64.zip
+          sha="$(shasum -a 256 dist/Nicol-macos-arm64.zip | awk '{print $1}')"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.ref }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/Nicol-macos-arm64.zip --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/Nicol-macos-arm64.zip \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$TAG" \
+              --generate-notes
+          fi
+
+  homebrew:
+    needs: package
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - id: tap-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: homebrew-tap
+          permission-contents: write
+
+      - name: Update Casks/nicol.rb in homebrew-tap
+        env:
+          GH_TOKEN: ${{ steps.tap-token.outputs.token }}
+          OWNER: ${{ github.repository_owner }}
+          VERSION: ${{ needs.package.outputs.version }}
+          SHA256: ${{ needs.package.outputs.sha256 }}
+        run: |
+          cask_file="$(mktemp)"
+          sed 's/^          //' > "$cask_file" <<EOF
+          cask "nicol" do
+            version "${VERSION}"
+            sha256 "${SHA256}"
+
+            url "https://github.com/${OWNER}/nicol/releases/download/v#{version}/Nicol-macos-arm64.zip"
+            name "Nicol"
+            desc "Ultra-lightweight macOS URL router and browser picker"
+            homepage "https://github.com/${OWNER}/nicol"
+
+            livecheck do
+              url :url
+              strategy :github_latest
+            end
+
+            depends_on arch: :arm64
+            depends_on macos: ">= :ventura"
+
+            app "Nicol.app"
+            binary "#{appdir}/Nicol.app/Contents/MacOS/nicol"
+
+            zap trash: [
+              "~/.config/nicol",
+            ]
+          end
+          EOF
+          b64="$(base64 -w 0 "$cask_file")"
+          existing_sha="$(gh api "repos/${OWNER}/homebrew-tap/contents/Casks/nicol.rb" --jq .sha 2>/dev/null || true)"
+          if [ -n "$existing_sha" ]; then
+            gh api -X PUT "repos/${OWNER}/homebrew-tap/contents/Casks/nicol.rb" \
+              -f message="feat: bump nicol cask to ${VERSION}" \
+              -f content="$b64" \
+              -f sha="$existing_sha" > /dev/null
+          else
+            gh api -X PUT "repos/${OWNER}/homebrew-tap/contents/Casks/nicol.rb" \
+              -f message="feat: add nicol cask (${VERSION})" \
+              -f content="$b64" > /dev/null
+          fi

@@ -12,20 +12,15 @@ pub struct Config {
     #[serde(default = "default_picker_modifier", alias = "picker_modifier")]
     pub picker_modifier: ModifierKey,
 
-    /// Seconds to stay alive after handling the last URL before exiting.
-    /// Set to 0 to stay resident indefinitely.
     #[serde(default = "default_idle_exit_seconds", alias = "idle_exit_seconds")]
     pub idle_exit_seconds: u64,
 
-    /// Strip common tracking query parameters (utm_*, fbclid, gclid, etc.).
     #[serde(default = "default_true", alias = "strip_tracking_params")]
     pub strip_tracking_params: bool,
 
-    /// Browsers shown in the picker menu. If empty, installed HTTP handlers are auto-discovered.
     #[serde(default)]
     pub browsers: Vec<BrowserEntry>,
 
-    /// Routing rules evaluated in order; first match wins.
     #[serde(default)]
     pub rules: Vec<Rule>,
 }
@@ -34,7 +29,6 @@ pub struct Config {
 #[serde(rename_all = "camelCase")]
 pub struct BrowserEntry {
     pub name: String,
-    /// Bundle ID (e.g. "com.apple.Safari") or absolute path to .app bundle.
     #[serde(alias = "bundle_id")]
     pub bundle_id: String,
 }
@@ -42,24 +36,18 @@ pub struct BrowserEntry {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Rule {
-    /// Target browser bundle ID, .app path, or "picker" to show the picker menu.
     pub browser: String,
 
-    /// Single host glob pattern (e.g. "github.com", "*.figma.com").
     pub host: Option<String>,
 
-    /// Multiple host glob patterns (matches if any matches).
     #[serde(default)]
     pub hosts: Vec<String>,
 
-    /// Path prefix or glob pattern (e.g. "/org/*" or "/docs").
     pub path: Option<String>,
 
-    /// Regex matched against the full URL string.
     #[serde(alias = "url_regex")]
     pub url_regex: Option<String>,
 
-    /// Source application bundle ID or glob pattern (e.g. "com.tinyspeck.slackmacgap").
     #[serde(alias = "source_app")]
     pub source_app: Option<String>,
 }

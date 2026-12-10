@@ -20,7 +20,6 @@ const TRACKING_PARAMS: &[&str] = &[
     "s", "t",
 ];
 
-/// Clean common tracking query parameters while keeping the rest of the URL intact.
 pub fn clean_url(raw: &str, strip_tracking: bool) -> String {
     if !strip_tracking {
         return raw.to_string();
@@ -48,13 +47,10 @@ pub fn clean_url(raw: &str, strip_tracking: bool) -> String {
             let should_strip = if lower.starts_with("utm_") {
                 true
             } else if lower == "t" {
-                // Keep YouTube timestamp ?t=123, only strip ?t= on X/Twitter
                 is_x_or_twitter && !is_youtube
             } else if lower == "s" {
-                // Only strip ?s= on X/Twitter (often used as search query elsewhere)
                 is_x_or_twitter
             } else if lower == "si" {
-                // Spotify / YouTube share identifier
                 is_youtube || host.contains("spotify.com")
             } else {
                 TRACKING_PARAMS.contains(&lower.as_str())
@@ -140,7 +136,6 @@ fn rule_matches(
 ) -> bool {
     let mut has_condition = false;
 
-    // Host condition(s)
     let mut host_patterns: Vec<&str> = Vec::new();
     if let Some(h) = &rule.host {
         host_patterns.push(h.as_str());
@@ -161,7 +156,6 @@ fn rule_matches(
         }
     }
 
-    // Path condition
     if let Some(pat) = &rule.path {
         has_condition = true;
         let Some(actual_path) = path else {
@@ -176,7 +170,6 @@ fn rule_matches(
         }
     }
 
-    // Regex condition
     if let Some(re_str) = &rule.url_regex {
         has_condition = true;
         match Regex::new(re_str) {
@@ -189,7 +182,6 @@ fn rule_matches(
         }
     }
 
-    // Source app condition
     if let Some(src_pat) = &rule.source_app {
         has_condition = true;
         let Some(actual_src) = source_app else {
@@ -203,7 +195,6 @@ fn rule_matches(
     has_condition
 }
 
-/// Host glob matching where `*.example.com` also matches bare `example.com`.
 fn host_glob_match(pattern: &str, host: &str) -> bool {
     if let Some(suffix) = pattern.strip_prefix("*.")
         && host == suffix
@@ -213,7 +204,6 @@ fn host_glob_match(pattern: &str, host: &str) -> bool {
     glob_match(pattern, host)
 }
 
-/// Simple wildcard glob matcher supporting `*` and `?`.
 pub fn glob_match(pattern: &str, text: &str) -> bool {
     let p: Vec<char> = pattern.chars().collect();
     let t: Vec<char> = text.chars().collect();

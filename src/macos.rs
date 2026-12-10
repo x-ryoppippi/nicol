@@ -16,7 +16,6 @@ use std::path::Path;
 
 const COPY_URL_TAG: isize = -100;
 
-/// Discover installed apps registered to open https:// URLs (excluding Nicol itself).
 pub fn discover_browsers() -> Vec<(String, String)> {
     let ws = NSWorkspace::sharedWorkspace();
     let probe = NSString::from_str("https://example.com");
@@ -143,7 +142,6 @@ impl MenuTarget {
     }
 }
 
-/// Show a native NSMenu browser picker at the current cursor location.
 pub fn show_picker(mtm: MainThreadMarker, cfg: &Config, url_str: &str) {
     let browsers = picker_browsers(cfg);
     if browsers.is_empty() {
@@ -155,7 +153,6 @@ pub fn show_picker(mtm: MainThreadMarker, cfg: &Config, url_str: &str) {
     let target = MenuTarget::new(mtm);
     let ws = NSWorkspace::sharedWorkspace();
 
-    // Header showing truncated URL (disabled)
     let preview: String = if url_str.chars().count() > 54 {
         let mut s: String = url_str.chars().take(54).collect();
         s.push('…');
@@ -254,7 +251,6 @@ pub fn handle_single_url(
         RouteDecision::OpenIn(browser) => {
             if let Err(e) = open_url_in_browser(&res.url, &browser) {
                 eprintln!("nicol: {e}");
-                // Fallback to picker if configured browser isn't installed
                 show_picker(mtm, cfg, &res.url);
             }
         }
@@ -290,7 +286,6 @@ define_class!(
             let source_app = frontmost_app_bundle_id();
             let force_picker = is_modifier_pressed(cfg.picker_modifier);
 
-            // Cancel idle timer while handling URLs (especially while picker is open)
             self.cancel_idle_timer();
 
             for i in 0..urls.count() {
@@ -352,7 +347,6 @@ impl AppDelegate {
     }
 }
 
-/// Run as a background AppKit URL handler (.app bundle entry point).
 pub fn run_app() {
     let mtm = MainThreadMarker::new().expect("must run on main thread");
     let app = NSApplication::sharedApplication(mtm);
@@ -363,7 +357,6 @@ pub fn run_app() {
     app.run();
 }
 
-/// Run a one-shot CLI open (optionally showing the native picker).
 pub fn run_cli_open(raw_url: &str, force_picker: bool) {
     let mtm = MainThreadMarker::new().expect("must run on main thread");
     let app = NSApplication::sharedApplication(mtm);

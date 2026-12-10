@@ -22,6 +22,7 @@ let
       };
 
       settings.global.excludes = [
+        ".github/tagpr-template.md"
         "Cargo.lock"
         "flake.lock"
         "VERSION"
@@ -67,6 +68,39 @@ let
           priority = 7;
         };
         rustfmt.priority = 8;
+        comments = {
+          command = lib.getExe (
+            pkgs.writeShellApplication {
+              name = "nicol-comment-lint";
+              runtimeInputs = [
+                pkgs.ast-grep
+                pkgs.gnugrep
+              ];
+              text = ''
+                if grep -n 'ast-grep[-]ignore' "$@"; then
+                  echo 'Comments cannot be suppressed.' >&2
+                  exit 1
+                fi
+                ast-grep scan --config ${
+                  import ./comment-lint.nix { inherit lib pkgs; }
+                } --custom-languages allow --report-style short "$@"
+              '';
+            }
+          );
+          includes = [
+            "*.js"
+            "*.mjs"
+            "*.nix"
+            "*.nu"
+            "*.py"
+            "*.rs"
+            "*.toml"
+            "*.yaml"
+            "*.yml"
+            "justfile"
+          ];
+          priority = 9;
+        };
       };
     };
 in
