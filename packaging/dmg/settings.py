@@ -6,7 +6,6 @@ background = defines["background"]
 format = "UDZO"
 files = [app]
 symlinks = {"Applications": "/Applications"}
-hide_extensions = [os.path.basename(app)]
 
 window_rect = ((200, 200), (660, 400))
 icon_size = 128
