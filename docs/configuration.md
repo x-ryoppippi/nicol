@@ -1,5 +1,7 @@
 # Configuration
 
+New to Nicol? [Install the app and try a rule](./README.md#try-your-first-rule) before exploring all the options.
+
 Nicol is configured in [Pkl](https://pkl-lang.org/) and evaluated in-process with [pklr](https://github.com/jdx/pklr) (no external `pkl` binary required). Changes take effect on the next clicked link without restarting anything.
 
 ## File Location
@@ -166,10 +168,13 @@ nicol open "https://example.com" --picker
 
 ## Home Manager (Nix)
 
+If you installed Nicol through [Homebrew](./README.md#install), Home Manager can manage the configuration independently. Put `config.pkl` next to this module.
+
 ```nix
-{ pkgs, ... }:
+{ ... }:
 {
-  home.packages = [ pkgs.nicol ];
   xdg.configFile."nicol/config.pkl".source = ./config.pkl;
 }
 ```
+
+Edit the source file and apply your Home Manager configuration. Avoid `nicol init --force` on a managed file.

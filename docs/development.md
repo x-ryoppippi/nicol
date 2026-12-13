@@ -5,21 +5,28 @@
 - Apple silicon Mac (macOS 13+)
 - [Nix](https://nixos.org/) with flakes enabled
 
-## Dev Shell and Hooks
+## Build the app
+
+From a checkout of Nicol, enter the development shell and build the app.
 
 ```sh
 nix develop
+just build
+./result/Contents/MacOS/nicol --help
 ```
 
-Entering the dev shell loads the pinned Rust toolchain (`rust-toolchain.toml`), `just`, `nushell`, formatters, and sets up the `hk` Git hooks (`pre-commit`, `commit-msg`, `pre-push`).
+The shell provides the pinned Rust toolchain, `just`, Nushell and the formatters. It also sets up the `hk` Git hooks. The `result` symlink points to the app bundle.
 
-## Commands
+For the command line alone, use `nix profile add github:x-ryoppippi/nicol#nicol`. To register Nicol as the default browser, [install the app](./README.md#install).
 
-- `just build` — build `Nicol.app` via Nix (`nix build .#app`)
-- `just ci-check` — run all non-Rust flake checks (`treefmt-check`, `treefmt-typos-report-only`, `cargo-deny`, `gitleaks`, `nushell-ide-check`, `changelogithub`)
-- `just ci-build` — run `clippy -D warnings`, `cargo test`, and build `Nicol.app` via Nix
-- `just bundle` — build and ad-hoc sign `target/bundle/Nicol.app` with Cargo
-- `just fmt` — run `nix fmt` (`rustfmt`, `nixfmt`, `deadnix`, `statix`, `oxfmt`, `actionlint`, `zizmor`, `nufmt`, `typos`, `comment-lint`)
+## Checks and packaging
+
+- `just fmt` formats the repository with treefmt.
+- `just ci-check` runs the Nix, formatting, licence and script checks.
+- `just ci-build` runs Clippy, the Rust tests and Hawk, and builds the app and changelog tool.
+- `just package` recreates `dist/` with a nightly app, ZIP, DMG and update feed. It uses an ad hoc signature and does not submit anything to Apple or publish a release.
+
+See the [release workflow](./releasing.md) for Developer ID signing and notarisation.
 
 ## Local Testing
 

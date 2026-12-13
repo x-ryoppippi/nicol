@@ -4,9 +4,15 @@
     <p><em>Named after the <a href="https://en.wikipedia.org/wiki/Nicol_prism">Nicol prism</a> — an optical prism that splits one beam of light into separate paths.</em></p>
     <p><strong>The right browser or app for every link you click.</strong></p>
     <p>
-        <a href="./docs/configuration.md">Configuration</a> ·
         <a href="https://github.com/x-ryoppippi/nicol/releases/latest">Download</a> ·
-        <a href="./docs/development.md">Development</a>
+        <a href="https://github.com/x-ryoppippi/nicol/releases/tag/nightly">Nightly</a>
+    </p>
+    <p>
+        <a href="./docs/README.md">Docs</a> ·
+        <a href="./docs/configuration.md">Configuration</a> ·
+        <a href="./docs/performance.md">Performance</a> ·
+        <a href="./docs/development.md">Development</a> ·
+        <a href="./docs/releasing.md">Releasing</a>
     </p>
 </div>
 
@@ -24,15 +30,9 @@
 brew install --cask x-ryoppippi/tap/nicol
 ```
 
-Or with Nix:
+Requires an Apple silicon Mac running macOS 13 or later. You can also install the signed and notarised [DMG or ZIP](https://github.com/x-ryoppippi/nicol/releases/latest), try the [nightly build](./docs/README.md#nightly-builds) or [build with Nix](./docs/development.md).
 
-```sh
-nix profile install github:x-ryoppippi/nicol
-```
-
-Requires an Apple silicon Mac running macOS 13 or later. You can also download `Nicol-macos-arm64.zip` from the [latest release](https://github.com/x-ryoppippi/nicol/releases/latest), or [build it from source](./docs/development.md). After installing, set **Nicol** as your default web browser in **System Settings → Desktop & Dock → Default web browser**.
-
-Everything else is in the [configuration guide](./docs/configuration.md). The [performance and architecture notes](./docs/performance.md) and [release process](./docs/releasing.md) are documented alongside it.
+[Try your first rule](./docs/README.md#try-your-first-rule) without opening a browser. When you're ready, choose **Nicol** in **System Settings → Desktop & Dock → Default web browser**.
 
 Inspired by [Finicky](https://github.com/johnste/finicky), [Velja](https://sindresorhus.com/velja), and [other projects](./docs/inspiration.md).
 
