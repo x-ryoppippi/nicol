@@ -49,7 +49,9 @@
           inherit (nicol) commonArgs vendored;
           inherit (config.packages) cargo-hawk;
         };
-        homebrew-tap = repoCheck "nicol-homebrew-tap" [ ] "nu scripts/tests/homebrew-tap.nu";
+        homebrew-tap = repoCheck "nicol-homebrew-tap" [
+          pkgs.gitMinimal
+        ] "nu scripts/tests/homebrew-tap.nu";
         nightly = repoCheck "nicol-nightly" [ ] "nu scripts/tests/nightly.nu";
         size = repoCheck "nicol-size" [ ] "nu scripts/tests/size.nu";
         renovate = repoCheck "nicol-renovate" [ ] "nu scripts/tests/renovate.nu";

@@ -2,7 +2,7 @@
 #! nix shell --inputs-from ../.. nixpkgs#nushell --command nu --no-config-file
 
 use std/assert
-use ../homebrew-tap.nu [cask stable-cask]
+use ../homebrew-tap.nu [cask cask-change stable-cask]
 
 const NIGHTLY = path self ../../packaging/homebrew/Casks/nicol@nightly.rb
 const SHA = "5f327d066a481807aa537871dec4a401e834281d88ee585dcca4cc4040264826"
@@ -49,6 +49,21 @@ def main [] {
     assert equal $nightly.path "Casks/nicol@nightly.rb"
     assert equal $nightly.content (open --raw $NIGHTLY)
     assert equal $nightly.message "chore(nicol@nightly): sync with Nicol 912be04"
+
+    let previous = {path: $stable.path, sha: "previous"}
+    let create = cask-change $nightly [$previous]
+    assert equal $create {message: $nightly.message, content: ($nightly.content | encode base64)}
+    assert equal (cask-change $nightly []) $create
+
+    let change = cask-change $stable [$previous]
+    assert equal $change.sha $previous.sha
+    assert equal ($change.content | decode base64 | decode) $stable.content
+    let current = {
+        path: $nightly.path
+        sha: ($nightly.content | ^git hash-object --stdin | str trim)
+    }
+    assert equal (cask-change $nightly [$previous $current]) {}
+    assert error { cask-change $nightly [{path: $nightly.path}] }
 
     assert error { cask beta "v1.0.0" (feed "1.0.0" $SHA) }
 }

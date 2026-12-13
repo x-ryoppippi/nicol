@@ -65,17 +65,29 @@ def published [channel: string, repo: string]: nothing -> string {
     }
 }
 
+export def cask-change [cask: record, files: list<record>]: nothing -> record {
+    let existing = $files | where path == $cask.path | get 0?
+    let payload = {
+        message: $cask.message
+        content: ($cask.content | encode base64)
+    }
+    if $existing == null {
+        return $payload
+    }
+    if $existing.sha == ($cask.content | ^git hash-object --stdin | str trim) {
+        return {}
+    }
+    $payload | insert sha $existing.sha
+}
+
 def publish [tap: string, cask: record] {
-    let existing = gh-json api $"repos/($tap)/contents/($cask.path)"
-    if ($existing.content | str replace --all "\n" "" | decode base64 | decode) == $cask.content {
+    let files = gh-json api $"repos/($tap)/contents/Casks"
+    let change = cask-change $cask $files
+    if ($change | is-empty) {
         print $"($cask.path) in ($tap) is already up to date"
         return
     }
-    let put = {
-        message: $cask.message
-        content: ($cask.content | encode base64)
-        sha: $existing.sha
-    } | to json | ^gh api --method PUT $"repos/($tap)/contents/($cask.path)" --input - | complete
+    let put = $change | to json | ^gh api --method PUT $"repos/($tap)/contents/($cask.path)" --input - | complete
     if $put.exit_code != 0 {
         error make {
             msg: $"Couldn't update ($cask.path) in ($tap): ($put.stderr | str trim)"
