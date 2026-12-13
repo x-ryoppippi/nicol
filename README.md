@@ -38,12 +38,21 @@ Inspired by [Finicky](https://github.com/johnste/finicky), [Velja](https://sindr
 
 ---
 
-[MIT licence](./LICENSE) · [Contributing](./CONTRIBUTING.md) · [Sponsor](https://github.com/sponsors/ryoppippi)
+[MIT licence](./LICENSE) · [Contributing](./CONTRIBUTING.md)
 
 ## Sponsors
 
 <p align="center">
     <a href="https://github.com/sponsors/ryoppippi">
-        <img src="https://sponsors.ryoppippi.com/sponsors.png" alt="Sponsors">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/x-ryoppippi/.github/main/sponsors/sponsors.dark.svg">
+            <img src="https://raw.githubusercontent.com/x-ryoppippi/.github/main/sponsors/sponsors.svg" alt="Sponsors">
+        </picture>
     </a>
+</p>
+
+<p align="center">
+    <a href="https://coderabbit.link/ryoppippi">CodeRabbit</a> ·
+    <a href="https://blacksmith.sh">Blacksmith</a> ·
+    <a href="https://github.com/sponsors/ryoppippi">Sponsor ryoppippi</a>
 </p>
